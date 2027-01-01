@@ -1,8 +1,6 @@
 import { Moteur, Suite } from './gl.js';
 const DISCORD = 'https://discord.gg/9y5TGuVNAd';
-// Le téléchargement s'ouvre tout seul, dès que la version est sur GitHub.
-let SORTI = false;
-fetch('https://api.github.com/repos/EuKaTV/kiyomi/releases/latest').then(r => r.ok ? r.json() : null).then(r => { SORTI = !!r?.assets?.some(a => a.name == 'Kiyomi-Setup.exe'); }).catch(() => { });
+const SORTI = true;
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
