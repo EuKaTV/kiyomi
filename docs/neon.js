@@ -10,8 +10,21 @@ function contour(x, y, w, h, rond) {
   const long = [0]; for (let i = 0; i < l.length; i++) { const q = l[(i + 1) % l.length]; long.push(long[i] + Math.hypot(q[0] - l[i][0], q[1] - l[i][1])); }
   const t = Math.max(1, long[l.length]), r = l.map((p, i) => [...p, long[i] / t]); r.push([...l[0], 1]); return r;
 }
+/// Sans carte graphique : le même contour, en plus simple.
+function simple(toile) {
+  const x = toile.getContext('2d');
+  return {
+    marge: MARGE,
+    dessiner(w, h, rond, pal, halo, sombre, tourne, t, ppp) {
+      const W = w + MARGE * 2, H = h + MARGE * 2; if (toile.width != Math.round(W * ppp) || toile.height != Math.round(H * ppp)) { toile.width = Math.round(W * ppp); toile.height = Math.round(H * ppp); toile.style.cssText = `position:absolute;pointer-events:none;left:${-MARGE}px;top:${-MARGE}px;width:${W}px;height:${H}px`; }
+      x.setTransform(ppp, 0, 0, ppp, 0, 0); x.clearRect(0, 0, W, H); const g = x.createConicGradient(tourne ? t * .16 * TAU % TAU : 0, W / 2, H / 2); [...pal, pal[0]].forEach((c, i) => g.addColorStop(i / pal.length, `rgb(${c.map(v => v * 255 | 0)})`)); x.strokeStyle = g;
+      for (const [l, a] of [[16, .07], [9, .13], [5, .22]]) { x.globalAlpha = a * halo / 60; x.lineWidth = l; x.beginPath(); x.roundRect(MARGE - l / 2, MARGE - l / 2, w + l, h + l, rond + l / 2); x.stroke(); } x.globalAlpha = 1; x.lineWidth = 2; x.beginPath(); x.roundRect(MARGE, MARGE, w, h, rond); x.stroke();
+    },
+    effacer() { x.clearRect(0, 0, 1e4, 1e4); }, fermer() { }
+  };
+}
 export function neon(toile) {
-  const gl = toile.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true }); if (!gl) return null;
+  const gl = toile.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true }); if (!gl) return simple(toile);
   const s = (t, c) => { const o = gl.createShader(t); gl.shaderSource(o, c); gl.compileShader(o); return o; }, p = gl.createProgram();
   gl.attachShader(p, s(gl.VERTEX_SHADER, 'attribute vec2 p;attribute vec4 c;uniform vec2 t;varying vec4 v;void main(){v=c;gl_Position=vec4(p.x/t.x*2.-1.,1.-p.y/t.y*2.,0,1);}')); gl.attachShader(p, s(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec4 v;void main(){gl_FragColor=v;}')); gl.linkProgram(p); gl.useProgram(p);
   const B = gl.createBuffer(), I = gl.createBuffer(), ap = gl.getAttribLocation(p, 'p'), ac = gl.getAttribLocation(p, 'c'), ut = gl.getUniformLocation(p, 't'); gl.bindBuffer(gl.ARRAY_BUFFER, B); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, I); gl.enableVertexAttribArray(ap); gl.enableVertexAttribArray(ac); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(ac, 4, gl.FLOAT, false, 24, 8); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
