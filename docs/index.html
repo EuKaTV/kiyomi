@@ -60,7 +60,12 @@ nav.on #menu{opacity:1;transition-delay:.12s}nav:not(.on) #menu{visibility:hidde
 #suite span{white-space:nowrap}#suite.on,#suite.bref{opacity:1;transform:translate(-50%,0);pointer-events:auto}#suite.bref span{display:none}
 #suite svg{width:30px;height:24px;overflow:visible}#suite path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:coule 1.7s ease-in-out infinite}#suite path+path{animation-delay:.18s}@keyframes coule{0%,100%{opacity:.25;transform:translateY(-3px)}50%{opacity:1;transform:translateY(3px)}}
 #rideau{position:fixed;inset:0;z-index:35;background:#0b0b10;display:none;place-items:center;pointer-events:none}#rideau.on{display:grid}#rideau img{width:120px;height:120px;opacity:0}
+#barre{position:fixed;z-index:22;right:0;top:0;bottom:0;width:26px;touch-action:none;cursor:pointer;display:none}#barre i{position:absolute;right:7px;top:0;width:7px;border-radius:4px;background:rgba(255,255,255,.42);box-shadow:0 0 0 .5px rgba(0,0,0,.28),0 1px 6px rgba(0,0,0,.28);transition:width .2s,background .2s,right .2s;cursor:grab}
+#barre::before{content:"";position:absolute;right:9.5px;top:10px;bottom:10px;width:2px;border-radius:1px;background:rgba(255,255,255,.16);transition:.2s}#barre:hover i,#barre.tenue i{width:11px;right:5px;background:rgba(255,255,255,.86)}#barre.tenue,#barre.tenue i{cursor:grabbing}
+#barre b{position:absolute;right:30px;translate:0 -50%;padding:7px 13px;border-radius:12px;background:rgba(18,18,26,.78);color:#fff;font-size:14px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}#barre:hover b,#barre.tenue b{opacity:1}@media(hover:hover) and (pointer:fine){#barre{display:block}}html.essai #barre{display:none}
+@media(max-height:760px) and (min-aspect-ratio:1/1){#suite span{display:none}#suite{min-height:30px;padding:2px 18px;bottom:4px}}
 </style>
+<div id="barre" aria-hidden="true"><i></i><b></b></div>
 <div id="rideau" aria-hidden="true"><img src="i/k.png" alt=""></div>
 <div id="astuce"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M26 21C21 24 11 22 5 12M5 12l1 9M5 12l9 2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Tap the pill: it’s the menu">Cliquez, c’est le menu</span></div>
 <button id="suite"><span data-en="Scroll to explore">Faites défiler pour découvrir</span><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M5 3l10 8 10-8"/><path d="M5 13l10 8 10-8"/></svg></button>
@@ -71,13 +76,13 @@ nav.on #menu{opacity:1;transition-delay:.12s}nav:not(.on) #menu{visibility:hidde
 </nav>
 
 <style>
-#accueil h1{font-size:clamp(104px,27.5vw,560px);text-align:center;letter-spacing:-.065em;line-height:.86;padding-top:clamp(84px,11.5svh,150px)}
-#accueil .bas{text-align:center;margin-top:clamp(26px,4.9vw,100px);padding:0 20px}
+#accueil{--k:clamp(96px,min(27.5vw,73svh - 245px),560px)}#accueil h1{font-size:var(--k);text-align:center;letter-spacing:-.065em;line-height:.86;padding-top:clamp(84px,11.5svh,150px)}
+#accueil .bas{text-align:center;margin-top:calc(var(--k)*.18);padding:0 20px}
 #accueil .bas p{font-size:clamp(21px,2.3vw,36px);font-weight:600;letter-spacing:-.03em;margin:0 auto 22px}
 .bt{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 32px;border-radius:30px;border:0;background:#fff;color:#0b0d1c;font-weight:700;font-size:18px;letter-spacing:-.02em;text-decoration:none;cursor:pointer;box-shadow:0 14px 40px rgba(6,6,50,.34);transition:scale .35s cubic-bezier(.3,1.7,.5,1),box-shadow .3s}
 .vide{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}#accueil .bt{margin:0 4px 10px}#accueil .bas .gra{font-size:17px;letter-spacing:-.01em;margin:6px 0 0;opacity:.92}
 .bt:hover{scale:1.05;box-shadow:0 20px 56px rgba(6,6,50,.45)}.bt:active{scale:.96}
-@media(max-aspect-ratio:85/100){#accueil h1{padding-top:25svh}}
+@media(max-aspect-ratio:85/100){#accueil{--k:clamp(96px,27.5vw,560px)}#accueil h1{padding-top:25svh}}
 </style>
 <section class="sc" id="accueil" style="--h:190vh" data-nom="Kiyomi" data-fond="soie"><div class="in">
   <h1 data-gl>Kiyomi</h1>

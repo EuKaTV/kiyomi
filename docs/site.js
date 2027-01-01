@@ -1,6 +1,6 @@
 import { Moteur, Suite } from './gl.js';
 // À remplir le jour de la sortie.
-const SORTI = false, DISCORD = '';
+const SORTI = false, DISCORD = 'https://discord.gg/9y5TGuVNAd';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -70,6 +70,18 @@ function rejoindre(y, x0, y0) {
     scrollTo(0, y); pos = y; coupe = true; $('#rideau img').animate([{ opacity: 0, scale: .8 }, { opacity: 1, scale: 1, offset: .4 }, { opacity: 0, scale: 1.25 }], { duration: 620, easing: 'ease-in-out' });
     setTimeout(() => r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 560, easing: 'ease-out', fill: 'forwards' }).onfinish = () => { r.classList.remove('on'); r.getAnimations().forEach(a => a.cancel()); }, 600);
   };
+}
+
+// ---- La barre de droite : on la tire, ou on clique où l'on veut aller. Le nom de la scène suit la souris.
+{
+  const B = $('#barre'), I = B.querySelector('i'), N = B.querySelector('b'), M = 10; let tient = null;
+  const long = () => Math.max(46, (innerHeight - 2 * M) * innerHeight / document.documentElement.scrollHeight), course = () => innerHeight - 2 * M - long();
+  const placer = () => { const f = fond_(); B.style.visibility = f > 40 ? '' : 'hidden'; I.style.height = long() + 'px'; I.style.transform = `translateY(${M + course() * bo(scrollY / (f || 1))}px)`; };
+  const vers = y => bo((y - M - long() / 2) / course()) * fond_(), dire = (y, cle) => { const x = cle + innerHeight * .4; let n = ''; for (const s of document.querySelectorAll('[data-nom]')) if (s.offsetTop <= x) n = lg == 'en' && s.dataset.nomEn || s.dataset.nom; N.textContent = n; N.style.top = bo(y, 24, innerHeight - 24) + 'px'; };
+  addEventListener('scroll', placer, { passive: true }); addEventListener('resize', placer); document.fonts.ready.then(placer); new ResizeObserver(placer).observe(document.body); placer();
+  B.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); e.stopPropagation(); trajet = null; but = null; B.setPointerCapture(e.pointerId); B.classList.add('tenue'); if (e.target == I) tient = e.clientY - I.getBoundingClientRect().top - long() / 2; else { tient = 0; if (calme || !m) scrollTo(0, vers(e.clientY)); else but = vers(e.clientY); } dire(e.clientY, vers(e.clientY)); });
+  B.addEventListener('pointermove', e => { if (tient == null) return dire(e.clientY, vers(e.clientY)); const y = vers(e.clientY - tient); if (calme || !m) scrollTo(0, y); else but = y; dire(e.clientY, y); });
+  for (const x of ['pointerup', 'pointercancel']) B.addEventListener(x, () => { tient = null; B.classList.remove('tenue'); });
 }
 
 // ---- Les styles du Dock
@@ -213,6 +225,7 @@ if (!m) { // Sans carte graphique : les peintures et les textes, simplement.
       const z = es(pa, .3, 1), loin = es(pd, .72, 1.02), w0 = Math.min(W * (p2 ? 1.27 : .96), 1180), w1 = p2 ? W * 1.9 : Math.min(W * 1.28, 2300), w = me(w0, w1, z);
       const suit = z * (1 - loin) * (p2 ? -(.5 - bo((etat.x - 102) / 676)) * W * -.72 : 0);
       const o = { x: W / 2 - suit, y: me(H * (p2 ? .84 : .79), H * (p2 ? .56 : .63), z) + (1 - nait) * H * .4 + loin * H * .1, w, h: w * .1818, rx: me(0, 20, z) - incly * 9 * z, ry: me(0, -19, z) + inclx * 24 * z + pd * 9, rz: me(0, -4.5, z), e: 1 + loin * .25, op: nait * (1 - es(pd, .84, 1.04)) };
+      o.y -= Math.max(0, o.y - (H - 66 - o.h * .3)) * loin * nait; // Jamais sur « Faites défiler ».
       dock_(0, o, dt, !calme && (z > .25 || t - naissance > 2.2));
     } else etat.sur = -1;
     // ---- Ses styles
