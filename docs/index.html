@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Kiyomi pour Windows</title>
+<meta name="claude:search" content="Site de présentation de Kiyomi, un logiciel qui donne une nouvelle allure à Windows : Dock, Launcher, Search, Control Center et Dynamic Pill. On y essaie le vrai Dock sous la souris, du verre calculé en direct, les LED et les styles. Page très animée, en 3D, en français et en anglais. Landing page, product site.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Kiyomi donne une nouvelle allure à Windows : Dock, Launcher, Search, Control Center et Dynamic Pill.">
+<link rel="icon" href="i/k.png">
+<link rel="preload" href="f/700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(f/400.woff2);font-display:swap}
+@font-face{font-family:Inter;font-weight:500;src:url(f/500.woff2);font-display:swap}
+@font-face{font-family:Inter;font-weight:600;src:url(f/600.woff2);font-display:swap}
+@font-face{font-family:Inter;font-weight:700;src:url(f/700.woff2);font-display:swap}
+:root{--ink:#fff;--soft:rgba(255,255,255,.84)}
+*{box-sizing:border-box;min-width:0}
+html{scrollbar-width:none;-webkit-text-size-adjust:100%}html::-webkit-scrollbar{display:none}
+body{margin:0;color-scheme:dark;background:#0a0c1e;color:#fff;font:500 18px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.sc{position:relative;height:var(--h,250vh);color:var(--ink);pointer-events:none}
+.in{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.sc a,.sc button,.sc input,.sc label,.sc summary,.sc p{pointer-events:auto}
+h1,h2{margin:0;font-weight:700;letter-spacing:-.055em;line-height:.9;white-space:pre-line;color:var(--ink)}
+h2{font-size:clamp(76px,15.5vw,290px)}
+@media(min-aspect-ratio:85/100){.un{white-space:normal;font-size:14vw}}
+.gl [data-gl]{color:transparent!important;user-select:none}
+p{margin:0;text-wrap:balance}
+.dit{font-size:clamp(18px,1.55vw,25px);line-height:1.38;letter-spacing:-.015em;color:var(--ink);max-width:25em}
+a,button{color:inherit;font:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12px}
+.ab{position:absolute}
+.noir{--ink:#21133f}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<style>
+nav{position:fixed;z-index:30;top:max(12px,env(safe-area-inset-top));left:50%;translate:-50% 0;background:#000;border-radius:24px;box-shadow:0 10px 34px rgba(0,0,20,.34),0 0 0 1px rgba(255,255,255,.06);overflow:hidden;width:236px;height:48px;transition:width .55s cubic-bezier(.3,1.45,.45,1),height .55s cubic-bezier(.3,1.35,.45,1),border-radius .4s}
+nav{transition-property:width,height,border-radius,translate,opacity}nav.cede:not(.on,:focus-within){translate:-50% -90px;opacity:0}
+nav.on{width:min(430px,calc(100vw - 20px));height:388px;border-radius:34px}
+#tete{display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 16px 0 9px;background:none;border:0;cursor:pointer;font-weight:600;font-size:15px;letter-spacing:-.01em;text-align:left}
+#tete img{width:30px;height:30px}#tete span{flex:1;white-space:nowrap;overflow:hidden}
+#tete b{display:block;animation:monte .45s cubic-bezier(.2,.9,.3,1)}@keyframes monte{from{transform:translateY(110%);filter:blur(5px);opacity:0}}
+#tete svg{width:22px;height:22px;rotate:-90deg}#tete circle{fill:none;stroke-width:3;stroke:rgba(255,255,255,.2)}#tete circle+circle{stroke:#fff;stroke-linecap:round}
+#menu{width:min(430px,calc(100vw - 20px));padding:6px 14px 14px;opacity:0;transition:opacity .25s;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+nav.on #menu{opacity:1;transition-delay:.12s}nav:not(.on) #menu{visibility:hidden}
+#menu a,#menu button{display:flex;align-items:center;min-height:50px;padding:0 15px;border-radius:17px;text-decoration:none;font-weight:600;font-size:16px;background:rgba(255,255,255,.08);border:0;cursor:pointer;transition:background .2s}
+#menu a:hover,#menu button:hover{background:rgba(255,255,255,.2)}
+#menu .tel{background:#fff;color:#000}#menu .tel:hover{background:#dfe6ff}
+#bonjour{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#05060d;pointer-events:none;transition:opacity .7s,scale 1s cubic-bezier(.5,0,.2,1)}
+#bonjour svg{width:min(62vw,640px);overflow:visible}#bonjour path{fill:none;stroke:#fff;stroke-width:15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ecrit 1.7s cubic-bezier(.45,.05,.3,1) .1s forwards}@keyframes ecrit{to{stroke-dashoffset:0}}
+#bonjour.fini{opacity:0;scale:1.16}#bonjour.parti{display:none}
+#astuce{position:fixed;z-index:29;top:calc(max(12px,env(safe-area-inset-top)) + 9px);left:calc(50% + 128px);display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;letter-spacing:-.01em;opacity:0;transform:translateX(14px);transition:opacity .5s,transform .7s cubic-bezier(.2,1.3,.4,1);pointer-events:none;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,40,.35)}
+#astuce.on{opacity:.9;transform:none}#astuce svg{width:30px;height:30px;animation:tape 1.9s ease-in-out infinite}@keyframes tape{50%{transform:translateX(-5px)}}
+@media(max-width:700px){#astuce{left:0;right:0;top:calc(max(12px,env(safe-area-inset-top)) + 54px);flex-direction:column;gap:0;transform:translateY(10px)}#astuce svg{rotate:90deg;width:24px;height:24px}}
+#suite{position:fixed;z-index:20;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translate(-50%,20px);border:0;background:none;padding:6px 18px;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:600;font-size:16px;letter-spacing:-.015em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .5s,transform .6s cubic-bezier(.2,1.2,.4,1);text-shadow:0 1px 12px rgba(0,0,40,.4)}
+#suite span{white-space:nowrap}#suite.on,#suite.bref{opacity:1;transform:translate(-50%,0);pointer-events:auto}#suite.bref span{display:none}
+#suite svg{width:30px;height:24px;overflow:visible}#suite path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:coule 1.7s ease-in-out infinite}#suite path+path{animation-delay:.18s}@keyframes coule{0%,100%{opacity:.25;transform:translateY(-3px)}50%{opacity:1;transform:translateY(3px)}}
+#rideau{position:fixed;inset:0;z-index:35;background:#0b0b10;display:none;place-items:center;pointer-events:none}#rideau.on{display:grid}#rideau img{width:120px;height:120px;opacity:0}
+</style>
+<div id="rideau" aria-hidden="true"><img src="i/k.png" alt=""></div>
+<div id="astuce"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M26 21C21 24 11 22 5 12M5 12l1 9M5 12l9 2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-en="Tap the pill: it’s the menu">Cliquez, c’est le menu</span></div>
+<button id="suite"><span data-en="Scroll to explore">Faites défiler pour découvrir</span><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M5 3l10 8 10-8"/><path d="M5 13l10 8 10-8"/></svg></button>
+<div id="bonjour" aria-hidden="true"><svg viewBox="-10 -10 886 352"><path pathLength="1" d="M1 223 8 217 14 212 21 206 28 199 34 193 40 186 45 179 50 171 55 164 60 156 64 148 68 140 72 132 76 124 80 116 84 108 88 99 91 91 95 83 98 74 101 66 104 57 106 48 107 40 108 31 108 22 107 13 104 5 99 0 92 2 86 8 80 15 75 22 71 31 68 39 66 48 63 56 61 65 59 74 57 83 55 92 53 100 50 109 48 118 46 126 44 135 42 144 41 153 40 162 38 171 38 180 37 189 36 198 36 207 38 215 43 222 51 227 59 229 68 228 76 224 83 218 89 212 94 205 98 197 101 188 103 180 104 171 103 162 101 153 97 145 92 138 86 136 79 140 78 148 83 154 90 158 99 159 108 158 117 156 125 153 133 148 140 144 149 140 157 137 166 135 174 134 179 134 175 136 168 140 160 145 154 151 149 159 145 167 143 176 141 184 141 194 142 202 144 211 148 219 155 224 163 227 172 227 181 225 188 220 195 215 201 208 207 201 211 193 214 185 216 176 216 167 215 158 212 150 208 142 202 136 195 136 190 141 191 148 197 154 205 158 214 158 223 158 232 156 240 152 248 148 256 145 263 141 270 139 276 142 280 150 281 159 280 168 278 176 276 185 274 194 272 203 270 212 268 220 267 224 269 221 271 212 274 204 277 195 280 187 284 179 288 171 293 163 298 156 304 149 310 143 318 138 326 135 335 135 342 138 346 145 347 154 347 163 346 172 344 180 342 189 340 198 340 207 341 216 345 223 352 226 361 226 369 223 376 218 383 212 390 206 396 199 402 192 407 185 413 178 418 171 422 163 427 155 431 147 434 140 436 140 435 147 433 156 432 165 430 174 428 182 426 191 425 200 423 209 421 218 420 227 418 236 416 244 414 253 412 262 409 270 406 279 403 288 400 296 397 304 393 312 388 320 382 326 374 331 366 332 359 330 356 322 356 314 357 305 360 297 365 289 370 282 376 275 382 268 389 262 395 256 402 250 409 244 416 238 423 232 430 226 436 220 443 214 449 208 456 202 462 195 468 188 473 181 478 174 484 167 490 160 497 154 503 148 510 142 515 137 514 135 507 137 499 141 492 146 486 153 481 160 478 169 475 177 473 186 473 195 474 204 477 212 481 220 488 225 497 227 505 227 514 224 521 220 528 214 534 207 539 200 543 192 546 183 548 174 548 166 547 157 544 148 539 141 533 136 526 136 522 142 524 150 530 155 539 158 548 158 556 157 565 155 574 152 582 148 589 144 597 140 604 141 608 147 608 156 606 165 603 173 602 182 601 191 601 200 602 209 605 217 610 223 618 226 627 224 635 221 642 215 648 209 653 201 658 194 662 186 666 178 669 169 672 161 674 152 676 144 678 139 677 143 675 152 672 160 670 169 668 178 667 187 666 196 666 205 667 214 670 221 677 225 686 225 694 222 701 217 708 211 714 204 719 197 724 190 730 182 734 175 739 167 743 159 746 150 750 142 754 134 760 129 766 128 769 134 774 140 782 144 790 145 799 144 805 147 806 154 804 163 802 172 799 180 797 189 796 198 796 207 798 215 802 223 809 227 818 227 826 225 834 221 841 216 848 210 855 204 861 197 866 193"/></svg></div>
+<nav aria-label="Kiyomi">
+  <button id="tete" aria-expanded="false" aria-controls="menu"><img src="i/k.png" alt=""><span><b>Kiyomi</b></span><svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8.5"/><circle cx="11" cy="11" r="8.5" pathLength="1" stroke-dasharray="0 1"/></svg></button>
+  <div id="menu"></div>
+</nav>
+
+<style>
+#accueil h1{font-size:clamp(104px,27.5vw,560px);text-align:center;letter-spacing:-.065em;line-height:.86;padding-top:clamp(84px,11.5svh,150px)}
+#accueil .bas{text-align:center;margin-top:clamp(26px,4.9vw,100px);padding:0 20px}
+#accueil .bas p{font-size:clamp(21px,2.3vw,36px);font-weight:600;letter-spacing:-.03em;margin:0 auto 22px}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 32px;border-radius:30px;border:0;background:#fff;color:#0b0d1c;font-weight:700;font-size:18px;letter-spacing:-.02em;text-decoration:none;cursor:pointer;box-shadow:0 14px 40px rgba(6,6,50,.34);transition:scale .35s cubic-bezier(.3,1.7,.5,1),box-shadow .3s}
+.vide{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}#accueil .bt{margin:0 4px 10px}#accueil .bas .gra{font-size:17px;letter-spacing:-.01em;margin:6px 0 0;opacity:.92}
+.bt:hover{scale:1.05;box-shadow:0 20px 56px rgba(6,6,50,.45)}.bt:active{scale:.96}
+@media(max-aspect-ratio:85/100){#accueil h1{padding-top:25svh}}
+</style>
+<section class="sc" id="accueil" style="--h:190vh" data-nom="Kiyomi" data-fond="soie"><div class="in">
+  <h1 data-gl>Kiyomi</h1>
+  <div class="bas"><p data-en="Windows, your way.">Windows, à votre image.</p><a class="bt tel" href="#telecharger" data-en="Download for Windows">Télécharger pour Windows</a> <button class="bt vide" data-essai data-en="Try it here">Essayer ici</button><p class="gra" data-en="Free, forever.">Gratuit, pour toujours.</p></div>
+</div></section>
+
+<section class="sc noir" id="dock" style="--h:230vh;--ink:#06303a" data-nom="Dock" data-fond="lagon"><div class="in">
+  <h2 data-gl class="ab" style="left:4vw;top:15svh">Dock.</h2>
+  <p class="dit ab d1" data-en-doigt="Run your finger along it. This is Kiyomi’s own zoom, computed live with the same formula." data-en="Run your mouse along it, click an app. This is Kiyomi’s own zoom, computed live with the same formula.">Passez la souris dessus, cliquez une appli. C’est le zoom de Kiyomi, calculé en direct avec la même formule.</p>
+</div></section>
+<style>.d1{right:5vw;bottom:8svh;text-align:right;color:#fff}
+#styles .pan{left:50%;translate:-50% 0;bottom:max(4svh,18px);width:min(880px,calc(100vw - 28px));display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px 44px;align-items:center}
+.pas{display:flex;gap:8px;justify-content:space-between}.pas button{flex:1;height:60px;max-width:84px;border:0;padding:3px;border-radius:20px;cursor:pointer;background:conic-gradient(from 210deg,var(--p));transition:scale .4s cubic-bezier(.3,1.8,.5,1);opacity:.92}
+.pas button::after{content:"";display:block;height:100%;border-radius:17px;background:rgba(8,10,26,.72)}.pas button:hover{scale:1.07}.pas button[aria-pressed=true]{scale:1.12;opacity:1}.pas button[aria-pressed=true]::after{background:rgba(8,10,26,.12)}
+.reg{display:grid;gap:3px}.reg label{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;font-size:16px;font-weight:600;min-height:32px}
+input[type=range]{appearance:none;width:100%;height:32px;margin:0;background:none;cursor:grab}input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#fff var(--v,50%),rgba(255,255,255,.3) var(--v,50%))}input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:rgba(255,255,255,.3)}input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:#fff}input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:22px;margin-top:-7px;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(0,0,30,.4)}input[type=range]::-moz-range-thumb{width:30px;height:22px;border:0;border-radius:12px;background:#fff}
+#styles h2{font-size:clamp(72px,14vw,250px)}
+@media(max-width:760px){#styles .pan{grid-template-columns:1fr;gap:12px}.pas button{height:50px}.d1{right:20px;left:20px;text-align:left;bottom:7svh}}
+</style>
+<section class="sc" id="styles" style="--h:260vh" data-nom="LED" data-fond="aurore"><div class="in">
+  <h2 data-gl class="ab" style="left:0;right:0;text-align:center;top:13svh" data-en="Your LEDs.">Vos LED.</h2>
+  <div class="ab pan">
+    <div><p class="dit" style="margin-bottom:14px" data-en="Colours, sizes, shapes: pick one.">Couleurs, tailles, formes : choisissez.</p><div class="pas"></div></div>
+    <div class="reg"><p class="dit" style="margin-bottom:4px" data-en="The glass is yours too.">Le verre aussi se règle.</p>
+      <label><span data-en="Blur">Flou</span><input id="flou" type="range" min="0" max="100" value="42"></label>
+      <label><span data-en="Refraction">Réfraction</span><input id="force" type="range" min="0" max="250" value="100"></label>
+      <label><span data-en="Prism">Prisme</span><input id="disp" type="range" min="0" max="300" value="100"></label></div>
+  </div>
+</div></section>
+
+<section class="sc" id="control-center" style="--h:360vh" data-nom="Control Center" data-fond="corail"><div class="in">
+  <h2 data-gl class="ab cc" style="left:4vw;top:16svh">Control
+Center.</h2>
+  <p class="dit ab c1" data-en="Wi-Fi, Bluetooth, sound, brightness, batteries. One click from the Dock, and you arrange it like your phone.">Wi-Fi, Bluetooth, son, luminosité, batteries. À un clic du Dock, et rangé comme vous voulez.</p>
+</div></section>
+<style>.c1{left:4.6vw;bottom:10svh;width:min(24em,38vw)}@media(max-width:760px){.cc{top:11svh!important}.c1{width:auto;left:20px;right:20px;bottom:3.5svh;font-size:17px}}</style>
+
+<section class="sc" id="launcher" style="--h:330vh" data-nom="Launcher" data-fond="cretes"><div class="in">
+  <h2 data-gl class="ab" style="left:0;right:0;text-align:center;top:36svh">Launcher.</h2>
+  <p class="dit ab" id="l1" style="left:20px;right:20px;margin:auto;text-align:center;bottom:16svh" data-en="Press the Windows key.">Appuyez sur la touche Windows.</p>
+</div></section>
+
+<section class="sc" id="search" style="--h:300vh" data-nom="Search" data-fond="aube"><div class="in">
+  <h2 data-gl class="ab" style="right:4vw;top:14svh;text-align:right">Search.</h2>
+  <p class="dit ab s1" data-en="An app, a file, a calculation. Type, it’s there.">Une appli, un fichier, un calcul. Tapez, c’est trouvé.</p>
+</div></section>
+<style>.s1{right:5vw;bottom:13svh;width:13.5em;text-align:right}@media(max-width:760px){.s1{left:20px;right:20px;width:auto;text-align:left;bottom:6svh}}</style>
+
+<section class="sc noir" id="dynamic-pill" style="--h:420vh" data-nom="Dynamic Pill" data-fond="brume"><div class="in">
+  <h2 data-gl class="ab un" style="left:0;right:0;text-align:center;bottom:17svh">Dynamic
+Pill.</h2>
+  <p class="dit ab" id="p1" style="left:20px;right:20px;margin:auto;text-align:center;bottom:9svh;font-weight:600"></p>
+</div></section>
+
+<section class="sc" id="bureau" style="--h:360vh" data-nom="Votre bureau" data-en-nom="Your desktop" data-fond="aurore"><div class="in">
+  <h2 class="ab" id="b1" style="left:0;right:0;text-align:center;top:max(9.5svh,76px);font-size:clamp(44px,6.4vw,112px)" data-en="Your desktop.">Votre bureau.</h2>
+  <p class="dit ab" id="b2" style="left:20px;right:20px;margin:auto;text-align:center;bottom:8svh" data-en="All of it, together, on the PC you already have.">Tout ensemble, sur le PC que vous avez déjà.</p>
+</div></section>
+
+<style>
+#telecharger{height:auto;min-height:100svh;padding:20svh max(5vw,20px) 40px;pointer-events:auto}
+#telecharger>*{max-width:1180px;margin-inline:auto}
+.gros{text-align:center}.gros h2{font-size:clamp(50px,9.4vw,150px);margin:26px 0 30px;text-wrap:balance}
+.gros img{height:auto;width:clamp(120px,15vw,190px);filter:drop-shadow(0 24px 60px rgba(255,150,80,.34))}
+.gros .gfree{font-size:clamp(26px,3vw,44px);font-weight:700;letter-spacing:-.04em;color:#fff;margin-top:34px}.gros .bt{margin:0 4px 10px}.gros p{margin-top:20px;color:var(--soft);font-size:17px}
+#dite{min-height:1.5em;font-weight:600;color:#fff}
+.aussi{margin-top:18svh!important;display:flex;flex-wrap:wrap;gap:.1em .42em;font-size:clamp(28px,4.3vw,62px);font-weight:700;letter-spacing:-.045em;line-height:1.16;padding:0;list-style:none}
+.aussi li{opacity:.96}.aussi li:nth-child(even){opacity:.5}
+.faits{margin-top:13svh!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:54px 32px}.faits b{display:block;font-size:clamp(38px,6.2vw,92px);letter-spacing:-.06em;line-height:1}.faits span{color:var(--soft);display:block;margin-top:10px;font-size:17px;max-width:19em}
+.faq{margin-top:13svh!important;display:grid;gap:0}.faq details{border-top:1px solid rgba(255,255,255,.22)}.faq summary{list-style:none;cursor:pointer;font-weight:600;font-size:clamp(19px,2vw,27px);letter-spacing:-.025em;padding:22px 46px 22px 0;position:relative}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"";position:absolute;right:6px;top:50%;width:13px;height:13px;border:solid #fff;border-width:0 2.5px 2.5px 0;rotate:45deg;translate:0 -70%;transition:rotate .35s,translate .35s}.faq [open] summary::after{rotate:225deg;translate:0 -20%}.faq details p{padding:0 46px 26px 0;color:var(--soft);max-width:44em;text-wrap:pretty}
+.dc{margin-top:13svh!important;background:#5865F2;border-radius:40px;padding:clamp(28px,4.6vw,64px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center}.dc h3{margin:0 0 12px;font-size:clamp(36px,5.4vw,80px);letter-spacing:-.055em;line-height:.98}.dc p{font-size:clamp(17px,1.5vw,21px);max-width:27em}.dc .bt{gap:10px;white-space:nowrap}#dcd{grid-column:1/-1;font-weight:600}#dcd:empty{display:none}@media(max-width:760px){.dc{grid-template-columns:1fr;border-radius:32px}}
+footer{margin-top:11svh!important;padding-top:24px;border-top:1px solid rgba(255,255,255,.22);display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between;font-size:15px;color:var(--soft)}footer p{max-width:42em}
+@media(max-width:700px){.faits{grid-template-columns:1fr;gap:36px}}
+</style>
+<section class="sc" id="telecharger" data-nom="Télécharger" data-en-nom="Download" data-fond="graphite">
+  <div class="gros"><img src="i/k.png" alt="Kiyomi" width="190" height="190"><h2 data-en="Make Windows yours.">Windows, à votre image.</h2><a class="bt tel" id="dl" href="https://github.com/EuKaTV/kiyomi/releases/latest/download/Kiyomi-Setup.exe" data-en="Download for Windows">Télécharger pour Windows</a> <button class="bt vide" data-essai data-en="Try it here">Essayer ici</button><p class="gfree" data-en="Free, forever.">Gratuit, pour toujours.</p><p data-en="No account, no ads, no paid version. Windows 10 and 11, 64-bit, one 14 MB file.">Sans compte, sans pub, sans version payante. Windows 10 et 11, 64 bits, un seul fichier de 14 Mo.</p><p id="dite" role="status"></p></div>
+  <ul class="aussi"></ul>
+  <div class="faits">
+    <div><b data-en="0 €">0 €</b><span data-en="Free, and it will stay free. No account, no ads, no paid version.">Gratuit, et ça le restera. Sans compte, sans pub, sans version payante.</span></div>
+    <div><b data-en="≈ 100 MB">≈ 100 Mo</b><span data-en="of memory, and next to nothing from your processor.">de mémoire, et presque rien en processeur.</span></div>
+    <div><b>Rust</b><span data-en="Written in a language made for speed, with no browser hidden inside.">Écrit dans un langage fait pour la vitesse, sans navigateur caché à l’intérieur.</span></div>
+    <div><b data-en="1 click">1 clic</b><span data-en="to switch a module off, or to get your old taskbar back.">pour couper un module, ou retrouver votre barre des tâches.</span></div>
+  </div>
+  <div class="faq">
+    <details><summary data-en="Windows shows a blue warning. Is that normal?">Windows affiche une alerte bleue, c’est normal ?</summary><p data-en="Yes. Kiyomi is new and not signed yet, so Windows does not know it. Click “More info”, then “Run anyway”, only if you downloaded it from this page.">Oui. Kiyomi est nouveau et pas encore signé, donc Windows ne le connaît pas. Cliquez sur « Informations complémentaires », puis « Exécuter quand même », seulement si vous l’avez téléchargé depuis cette page.</p></details>
+    <details><summary data-en="Is it really free?">C’est vraiment gratuit ?</summary><p data-en="Yes, forever. No trial, no subscription, nothing to unlock.">Oui, pour toujours. Pas d’essai limité, pas d’abonnement, rien à débloquer.</p></details>
+    <details><summary data-en="Who makes Kiyomi?">Qui fait Kiyomi ?</summary><p data-en="EuKaTV, with Claude, Anthropic’s AI. EuKaTV imagines, decides and tests; Claude writes the code, this site included.">EuKaTV, avec Claude, l’IA d’Anthropic. EuKaTV imagine, décide et teste ; Claude écrit le code, y compris celui de ce site.</p></details>
+    <details><summary data-en="Does it replace Windows?">Est-ce que ça remplace Windows ?</summary><p data-en="No. Kiyomi sits on top of Windows. Your files, games and programs do not move, and uninstalling it brings everything back.">Non. Kiyomi se pose par-dessus. Vos fichiers, vos jeux et vos programmes ne bougent pas, et le désinstaller remet tout comme avant.</p></details>
+    <details><summary data-en="Can I keep only the Dock?">Je peux ne garder que le Dock ?</summary><p data-en="Yes. Each module has its own switch. Use one, three, or all of them.">Oui. Chaque module a son interrupteur. Gardez-en un, trois, ou tous.</p></details>
+  </div>
+  <div class="dc"><div><h3 data-en="Come and talk.">Venez en parler.</h3><p data-en="A bug, an idea, a style to show off: it all happens on Discord, with EuKaTV.">Un bug, une idée, un style à montrer : tout se passe sur le Discord, avec EuKaTV.</p></div><a class="bt" id="dc" href="#discord"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6l-5 4v-4H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill="currentColor"/><circle cx="8.5" cy="11" r="1.5" fill="#5865F2"/><circle cx="12" cy="11" r="1.5" fill="#5865F2"/><circle cx="15.5" cy="11" r="1.5" fill="#5865F2"/></svg><span data-en="Join the Discord">Rejoindre le Discord</span></a><p id="dcd" role="status"></p></div>
+  <footer><p data-en="Kiyomi, made by EuKaTV with Claude, Anthropic’s AI. Not made by Apple and not linked to it. App icons shown here are made up for the demo.">Kiyomi, fait par EuKaTV avec Claude, l’IA d’Anthropic. Kiyomi ne vient pas d’Apple et n’a aucun lien avec elle. Les icônes d’applis montrées ici sont inventées pour la démo.</p><span id="dis"></span></footer>
+</section>
+<link rel="stylesheet" href="essai.css">
+<script type="module" src="site.js"></script>
+</body>
+</html>
